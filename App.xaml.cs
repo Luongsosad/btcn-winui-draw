@@ -21,6 +21,7 @@ using BTCN.Services.Database;
 using BTCN.Services.Navigation;
 using BTCN.Services.Theme;
 using BTCN.Services.Drawing;
+using BTCN.Services.Profile;
 using BTCN.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
@@ -52,26 +53,40 @@ namespace BTCN
         {
             var services = new ServiceCollection();
 
-            // Database
-            var dbPath = System.IO.Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "BTCN",
-                Helpers.Constants.DatabaseFilename);
+            // Database - Ensure directory exists
+            var appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            var dbFolder = System.IO.Path.Combine(appDataPath, "BTCN");
+            
+            // Create directory if it doesn't exist
+            if (!System.IO.Directory.Exists(dbFolder))
+            {
+                System.IO.Directory.CreateDirectory(dbFolder);
+            }
 
+            var dbPath = System.IO.Path.Combine(dbFolder, Helpers.Constants.DatabaseFilename);
+            
+            System.Diagnostics.Debug.WriteLine($">>> App: Configuring database path: {dbPath}");
+
+            // Use SINGLETON DbContext instead of Scoped to avoid scope issues
             services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlite($"Data Source={dbPath}"));
+                options.UseSqlite($"Data Source={dbPath}"), 
+                ServiceLifetime.Singleton);  // ← SINGLETON instead of Scoped
 
-            services.AddScoped<IDbService, DbService>();
+            services.AddSingleton<IDbService, DbService>();  // ← SINGLETON
+            services.AddSingleton<IProfileService, ProfileService>();  // ← SINGLETON
 
             // Services - Register as singletons
             services.AddSingleton<NavigationService>();
             services.AddSingleton<ThemeService>();
-            // services.AddScoped<IDrawingService, DrawingService>(); // Will implement in Step 4
 
             // ViewModels - Register as transient
             services.AddTransient<ShellViewModel>();
+            services.AddTransient<HomeViewModel>();
+            services.AddTransient<ProfileListViewModel>();
 
             Services = services.BuildServiceProvider();
+            
+            System.Diagnostics.Debug.WriteLine(">>> App: Service configuration completed");
         }
 
         /// <summary>
@@ -107,14 +122,52 @@ namespace BTCN
         {
             try
             {
+                System.Diagnostics.Debug.WriteLine(">>> App: Starting database initialization...");
+                
+                // Create a NEW scope for database initialization
                 using var scope = Services.CreateScope();
                 var dbService = scope.ServiceProvider.GetRequiredService<IDbService>();
+                
+                System.Diagnostics.Debug.WriteLine(">>> App: DbService obtained, calling InitializeAsync...");
                 await dbService.InitializeAsync();
+                
+                System.Diagnostics.Debug.WriteLine(">>> App: Database initialization completed successfully");
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Database initialization failed: {ex.Message}");
-                // In production, show user-friendly error dialog
+                System.Diagnostics.Debug.WriteLine(">>> App: Database initialization FAILED!");
+                System.Diagnostics.Debug.WriteLine($">>> App Error: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($">>> App Stack: {ex.StackTrace}");
+                
+                // Show error to user
+                await ShowDatabaseErrorAsync(ex);
+            }
+        }
+
+        /// <summary>
+        /// Show database error to user
+        /// </summary>
+        private async System.Threading.Tasks.Task ShowDatabaseErrorAsync(Exception ex)
+        {
+            try
+            {
+                if (MainWindow?.Content is Microsoft.UI.Xaml.UIElement root)
+                {
+                    var dialog = new Microsoft.UI.Xaml.Controls.ContentDialog
+                    {
+                        Title = "Database Error",
+                        Content = $"Failed to initialize database:\n\n{ex.Message}\n\nPlease try:\n1. Close the app\n2. Delete: %LocalAppData%\\BTCN\\btcn.db\n3. Restart the app",
+                        CloseButtonText = "OK",
+                        XamlRoot = root.XamlRoot
+                    };
+
+                    await dialog.ShowAsync();
+                }
+            }
+            catch
+            {
+                // If we can't show dialog, just log
+                System.Diagnostics.Debug.WriteLine("Could not show error dialog");
             }
         }
 
