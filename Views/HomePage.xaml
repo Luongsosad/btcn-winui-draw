@@ -7,9 +7,84 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid>
-        <TextBlock Text="Home Page - To be implemented" 
-                   HorizontalAlignment="Center" 
-                   VerticalAlignment="Center"/>
-    </Grid>
+    <ScrollViewer>
+        <StackPanel Spacing="24" Padding="32">
+            <!-- Welcome Section -->
+            <StackPanel Spacing="8">
+                <TextBlock 
+                    Text="Welcome to BTCN Drawing App" 
+                    Style="{StaticResource TitleLargeTextBlockStyle}"/>
+                <TextBlock 
+                    Text="Create and manage your drawings with ease"
+                    Style="{StaticResource SubtitleTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+            </StackPanel>
+
+            <!-- Quick Actions -->
+            <Grid ColumnSpacing="16" RowSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button 
+                    Grid.Column="0"
+                    HorizontalAlignment="Stretch"
+                    Padding="16"
+                    Style="{StaticResource AccentButtonStyle}">
+                    <StackPanel Spacing="8">
+                        <FontIcon Glyph="&#xE70F;" FontSize="32"/>
+                        <TextBlock Text="Start Drawing" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+
+                <Button 
+                    Grid.Column="1"
+                    HorizontalAlignment="Stretch"
+                    Padding="16">
+                    <StackPanel Spacing="8">
+                        <FontIcon Glyph="&#xE8F1;" FontSize="32"/>
+                        <TextBlock Text="Manage" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <!-- Features Section -->
+            <StackPanel Spacing="16">
+                <TextBlock 
+                    Text="Features" 
+                    Style="{StaticResource SubtitleTextBlockStyle}"/>
+
+                <ItemsControl>
+                    <ItemsControl.Items>
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4">
+                            <FontIcon Glyph="&#xE73E;" FontSize="16" 
+                                     Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                            <TextBlock Text="Draw lines, rectangles, circles, triangles, and polygons"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4">
+                            <FontIcon Glyph="&#xE73E;" FontSize="16" 
+                                     Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                            <TextBlock Text="Customize stroke colors and styles"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4">
+                            <FontIcon Glyph="&#xE73E;" FontSize="16" 
+                                     Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                            <TextBlock Text="Save and manage your canvases"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4">
+                            <FontIcon Glyph="&#xE73E;" FontSize="16" 
+                                     Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                            <TextBlock Text="Create and use shape templates"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,4">
+                            <FontIcon Glyph="&#xE73E;" FontSize="16" 
+                                     Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                            <TextBlock Text="Multiple profiles with custom settings"/>
+                        </StackPanel>
+                    </ItemsControl.Items>
+                </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
 </Page>

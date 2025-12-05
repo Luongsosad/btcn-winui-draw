@@ -21,6 +21,7 @@ using BTCN.Services.Database;
 using BTCN.Services.Navigation;
 using BTCN.Services.Theme;
 using BTCN.Services.Drawing;
+using BTCN.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace BTCN
@@ -62,15 +63,23 @@ namespace BTCN
 
             services.AddScoped<IDbService, DbService>();
 
-            // Services - Register interfaces and implementations
-            // services.AddSingleton<INavigationService, NavigationService>(); // Will implement in Step 2
-            // services.AddSingleton<IThemeService, ThemeService>(); // Will implement in Step 2
+            // Services - Register as singletons
+            services.AddSingleton<NavigationService>();
+            services.AddSingleton<ThemeService>();
             // services.AddScoped<IDrawingService, DrawingService>(); // Will implement in Step 4
 
-            // ViewModels - Register as transient so new instance per navigation
-            // Will add ViewModels in later steps
+            // ViewModels - Register as transient
+            services.AddTransient<ShellViewModel>();
 
             Services = services.BuildServiceProvider();
+        }
+
+        /// <summary>
+        /// Get a service from the DI container
+        /// </summary>
+        public static T GetService<T>() where T : class
+        {
+            return Services.GetRequiredService<T>();
         }
 
         /// <summary>
@@ -84,6 +93,9 @@ namespace BTCN
 
             // Initialize database
             await InitializeDatabaseAsync();
+
+            // Initialize theme
+            await InitializeThemeAsync();
 
             _window.Activate();
         }
@@ -103,6 +115,22 @@ namespace BTCN
             {
                 System.Diagnostics.Debug.WriteLine($"Database initialization failed: {ex.Message}");
                 // In production, show user-friendly error dialog
+            }
+        }
+
+        /// <summary>
+        /// Initialize theme on app startup
+        /// </summary>
+        private async System.Threading.Tasks.Task InitializeThemeAsync()
+        {
+            try
+            {
+                var themeService = GetService<ThemeService>();
+                await themeService.InitializeAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Theme initialization failed: {ex.Message}");
             }
         }
     }

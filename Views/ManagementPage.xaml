@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="BTCN.Views.ManagementPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid>
+        <StackPanel 
+            HorizontalAlignment="Center" 
+            VerticalAlignment="Center"
+            Spacing="16">
+            <FontIcon 
+                FontSize="72" 
+                Glyph="&#xE8F1;" 
+                Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+            <TextBlock 
+                Text="Management Page" 
+                Style="{StaticResource TitleTextBlockStyle}"
+                HorizontalAlignment="Center"/>
+            <TextBlock 
+                Text="Canvas and template management will be implemented here" 
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                HorizontalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</Page>
