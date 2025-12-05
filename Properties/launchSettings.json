@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "BTCN (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "BTCN (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}
