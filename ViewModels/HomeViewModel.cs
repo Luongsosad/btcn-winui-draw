@@ -1,4 +1,5 @@
 using BTCN.Services.Profile;
+using BTCN.Services.Navigation;
 using BTCN.ViewModels;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -52,7 +53,7 @@ namespace BTCN.ViewModels
                     vm.LoadFromModel(profile);
                     ActiveProfile = vm;
                     HasActiveProfile = true;
-                    WelcomeMessage = $"Welcome back, {profile.Name}.";
+                    WelcomeMessage = $"Welcome back, {profile.Name}";
                 }
                 else
                 {
@@ -64,6 +65,7 @@ namespace BTCN.ViewModels
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error loading active profile: {ex.Message}");
+                HasActiveProfile = false;
             }
             finally
             {
@@ -77,7 +79,9 @@ namespace BTCN.ViewModels
         [RelayCommand(CanExecute = nameof(HasActiveProfile))]
         private void StartDrawing()
         {
-            // Will be implemented with navigation
+            // Navigate to drawing page
+            var navigationService = App.GetService<NavigationService>();
+            navigationService.NavigateTo(typeof(Views.DrawingPage));
         }
 
         /// <summary>
@@ -86,13 +90,22 @@ namespace BTCN.ViewModels
         [RelayCommand(CanExecute = nameof(HasActiveProfile))]
         private void OpenManagement()
         {
-            // Will be implemented with navigation
+            // Navigate to management page
+            var navigationService = App.GetService<NavigationService>();
+            navigationService.NavigateTo(typeof(Views.ManagementPage));
+        }
+
+        partial void OnHasActiveProfileChanged(bool value)
+        {
+            // Update command CanExecute when HasActiveProfile changes
+            StartDrawingCommand.NotifyCanExecuteChanged();
+            OpenManagementCommand.NotifyCanExecuteChanged();
         }
 
         public override void OnNavigatedTo(object? parameter = null)
         {
             base.OnNavigatedTo(parameter);
-            _ = LoadActiveProfileAsync();
+            _ = LoadActiveProfileCommand.ExecuteAsync(null);
         }
     }
 }

@@ -74,6 +74,7 @@ namespace BTCN
 
             services.AddSingleton<IDbService, DbService>();  // ← SINGLETON
             services.AddSingleton<IProfileService, ProfileService>();  // ← SINGLETON
+            services.AddSingleton<IDrawingService, DrawingService>();  // ← SINGLETON
 
             // Services - Register as singletons
             services.AddSingleton<NavigationService>();
@@ -83,6 +84,7 @@ namespace BTCN
             services.AddTransient<ShellViewModel>();
             services.AddTransient<HomeViewModel>();
             services.AddTransient<ProfileListViewModel>();
+            services.AddTransient<DrawingViewModel>();
 
             Services = services.BuildServiceProvider();
             
@@ -103,16 +105,43 @@ namespace BTCN
         /// <param name="args">Details about the launch request and process.</param>
         protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
-            _window = new MainWindow();
-            MainWindow = _window;
+            try
+            {
+                System.Diagnostics.Debug.WriteLine(">>> App: OnLaunched started");
+                
+                _window = new MainWindow();
+                MainWindow = _window;
 
-            // Initialize database
-            await InitializeDatabaseAsync();
+                System.Diagnostics.Debug.WriteLine(">>> App: MainWindow created");
 
-            // Initialize theme
-            await InitializeThemeAsync();
+                // Initialize database
+                await InitializeDatabaseAsync();
 
-            _window.Activate();
+                System.Diagnostics.Debug.WriteLine(">>> App: Database initialized");
+
+                // Initialize theme
+                await InitializeThemeAsync();
+
+                System.Diagnostics.Debug.WriteLine(">>> App: Theme initialized");
+
+                _window.Activate();
+                
+                System.Diagnostics.Debug.WriteLine(">>> App: Window activated");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($">>> App: OnLaunched CRASHED!");
+                System.Diagnostics.Debug.WriteLine($">>> Exception: {ex.GetType().Name}");
+                System.Diagnostics.Debug.WriteLine($">>> Message: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($">>> Stack: {ex.StackTrace}");
+                
+                if (ex.InnerException != null)
+                {
+                    System.Diagnostics.Debug.WriteLine($">>> Inner Exception: {ex.InnerException.Message}");
+                }
+                
+                throw;
+            }
         }
 
         /// <summary>

@@ -15,6 +15,9 @@
             <!-- Converters -->
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
             <converters:StringNotEmptyConverter x:Key="StringNotEmptyConverter"/>
+            <converters:HexColorToBrushConverter x:Key="HexColorToBrushConverter"/>
+            <converters:ToolSelectedConverter x:Key="ToolSelectedConverter"/>
+            <converters:ToolInstructionConverter x:Key="ToolInstructionConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>
