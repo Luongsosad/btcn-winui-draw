@@ -15,9 +15,13 @@ using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
-
-// To learn more about WinUI, the WinUI project structure,
-// and more about our project templates, see: http://aka.ms/winui-project-info.
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using BTCN.Services.Database;
+using BTCN.Services.Navigation;
+using BTCN.Services.Theme;
+using BTCN.Services.Drawing;
+using Microsoft.EntityFrameworkCore;
 
 namespace BTCN
 {
@@ -27,6 +31,8 @@ namespace BTCN
     public partial class App : Application
     {
         private Window? _window;
+        public static IServiceProvider Services { get; private set; } = null!;
+        public static Window MainWindow { get; private set; } = null!;
 
         /// <summary>
         /// Initializes the singleton application object.  This is the first line of authored code
@@ -35,16 +41,69 @@ namespace BTCN
         public App()
         {
             InitializeComponent();
+            ConfigureServices();
+        }
+
+        /// <summary>
+        /// Configure Dependency Injection services
+        /// </summary>
+        private void ConfigureServices()
+        {
+            var services = new ServiceCollection();
+
+            // Database
+            var dbPath = System.IO.Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "BTCN",
+                Helpers.Constants.DatabaseFilename);
+
+            services.AddDbContext<AppDbContext>(options =>
+                options.UseSqlite($"Data Source={dbPath}"));
+
+            services.AddScoped<IDbService, DbService>();
+
+            // Services - Register interfaces and implementations
+            // services.AddSingleton<INavigationService, NavigationService>(); // Will implement in Step 2
+            // services.AddSingleton<IThemeService, ThemeService>(); // Will implement in Step 2
+            // services.AddScoped<IDrawingService, DrawingService>(); // Will implement in Step 4
+
+            // ViewModels - Register as transient so new instance per navigation
+            // Will add ViewModels in later steps
+
+            Services = services.BuildServiceProvider();
         }
 
         /// <summary>
         /// Invoked when the application is launched.
         /// </summary>
         /// <param name="args">Details about the launch request and process.</param>
-        protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
+        protected override async void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
         {
             _window = new MainWindow();
+            MainWindow = _window;
+
+            // Initialize database
+            await InitializeDatabaseAsync();
+
             _window.Activate();
+        }
+
+        /// <summary>
+        /// Initialize database on app startup
+        /// </summary>
+        private async System.Threading.Tasks.Task InitializeDatabaseAsync()
+        {
+            try
+            {
+                using var scope = Services.CreateScope();
+                var dbService = scope.ServiceProvider.GetRequiredService<IDbService>();
+                await dbService.InitializeAsync();
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Database initialization failed: {ex.Message}");
+                // In production, show user-friendly error dialog
+            }
         }
     }
 }
