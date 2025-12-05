@@ -8,22 +8,225 @@
     mc:Ignorable="d">
 
     <Grid>
-        <StackPanel 
-            HorizontalAlignment="Center" 
-            VerticalAlignment="Center"
-            Spacing="16">
-            <FontIcon 
-                FontSize="72" 
-                Glyph="&#xE70F;" 
-                Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
-            <TextBlock 
-                Text="Drawing Page" 
-                Style="{StaticResource TitleTextBlockStyle}"
-                HorizontalAlignment="Center"/>
-            <TextBlock 
-                Text="Drawing canvas will be implemented here" 
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                HorizontalAlignment="Center"/>
-        </StackPanel>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="0" 
+              Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+              BorderThickness="0,0,0,1"
+              Padding="16,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Drawing Tools -->
+            <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="8">
+                <Button ToolTipService.ToolTip="Select (Ch?n)" 
+                        Command="{x:Bind ViewModel.SelectToolCommand}"
+                        CommandParameter="Select"
+                        Background="{x:Bind ViewModel.CurrentTool, Mode=OneWay, Converter={StaticResource ToolSelectedConverter}, ConverterParameter=Select}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <FontIcon Glyph="&#xE8B3;" FontSize="16"/>
+                        <TextBlock Text="Select" FontSize="12"/>
+                    </StackPanel>
+                </Button>
+
+                <MenuFlyoutSeparator Height="32" Width="1"/>
+
+                <Button ToolTipService.ToolTip="Line (???ng th?ng)" 
+                        Command="{x:Bind ViewModel.SelectToolCommand}"
+                        CommandParameter="Line"
+                        Background="{x:Bind ViewModel.CurrentTool, Mode=OneWay, Converter={StaticResource ToolSelectedConverter}, ConverterParameter=Line}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <FontIcon Glyph="&#xE76E;" FontSize="16"/>
+                        <TextBlock Text="Line" FontSize="12"/>
+                    </StackPanel>
+                </Button>
+
+                <Button ToolTipService.ToolTip="Rectangle (Hình ch? nh?t)" 
+                        Command="{x:Bind ViewModel.SelectToolCommand}"
+                        CommandParameter="Rectangle"
+                        Background="{x:Bind ViewModel.CurrentTool, Mode=OneWay, Converter={StaticResource ToolSelectedConverter}, ConverterParameter=Rectangle}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <FontIcon Glyph="&#xE739;" FontSize="16"/>
+                        <TextBlock Text="Rect" FontSize="12"/>
+                    </StackPanel>
+                </Button>
+
+                <Button ToolTipService.ToolTip="Circle (Hình tròn)" 
+                        Command="{x:Bind ViewModel.SelectToolCommand}"
+                        CommandParameter="Circle"
+                        Background="{x:Bind ViewModel.CurrentTool, Mode=OneWay, Converter={StaticResource ToolSelectedConverter}, ConverterParameter=Circle}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Ellipse Width="14" Height="14" 
+                                Stroke="{ThemeResource TextFillColorPrimaryBrush}"
+                                StrokeThickness="2"/>
+                        <TextBlock Text="Circle" FontSize="12"/>
+                    </StackPanel>
+                </Button>
+
+                <Button ToolTipService.ToolTip="Oval (Hình b?u d?c)" 
+                        Command="{x:Bind ViewModel.SelectToolCommand}"
+                        CommandParameter="Oval"
+                        Background="{x:Bind ViewModel.CurrentTool, Mode=OneWay, Converter={StaticResource ToolSelectedConverter}, ConverterParameter=Oval}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Ellipse Width="18" Height="12" 
+                                Stroke="{ThemeResource TextFillColorPrimaryBrush}"
+                                StrokeThickness="2"/>
+                        <TextBlock Text="Oval" FontSize="12"/>
+                    </StackPanel>
+                </Button>
+
+                <Button ToolTipService.ToolTip="Triangle (Tam giác)" 
+                        Command="{x:Bind ViewModel.SelectToolCommand}"
+                        CommandParameter="Triangle"
+                        Background="{x:Bind ViewModel.CurrentTool, Mode=OneWay, Converter={StaticResource ToolSelectedConverter}, ConverterParameter=Triangle}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Polygon Points="7,2 2,12 12,12" 
+                                Stroke="{ThemeResource TextFillColorPrimaryBrush}"
+                                StrokeThickness="2"/>
+                        <TextBlock Text="?" FontSize="16" FontWeight="Bold"/>
+                    </StackPanel>
+                </Button>
+
+                <Button ToolTipService.ToolTip="Polygon (?a giác)" 
+                        Command="{x:Bind ViewModel.SelectToolCommand}"
+                        CommandParameter="Polygon"
+                        Background="{x:Bind ViewModel.CurrentTool, Mode=OneWay, Converter={StaticResource ToolSelectedConverter}, ConverterParameter=Polygon}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Polygon Points="7,1 12,5 10,11 4,11 2,5" 
+                                Stroke="{ThemeResource TextFillColorPrimaryBrush}"
+                                StrokeThickness="2"/>
+                        <TextBlock Text="Poly" FontSize="12"/>
+                    </StackPanel>
+                </Button>
+
+                <MenuFlyoutSeparator Height="32" Width="1"/>
+
+                <!-- Stroke Color -->
+                <Button ToolTipService.ToolTip="Stroke Color">
+                    <Button.Flyout>
+                        <Flyout>
+                            <StackPanel Spacing="12" Width="280">
+                                <TextBlock Text="Stroke Color" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                <ColorPicker x:Name="StrokeColorPicker"
+                                            ColorChanged="StrokeColorPicker_ColorChanged"
+                                            IsColorSliderVisible="True"
+                                            IsColorChannelTextInputVisible="True"
+                                            IsHexInputVisible="True"
+                                            IsAlphaEnabled="False"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Border Width="20" Height="20" CornerRadius="4" BorderThickness="1"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{x:Bind ViewModel.StrokeColor, Mode=OneWay, Converter={StaticResource HexColorToBrushConverter}}"/>
+                        <FontIcon Glyph="&#xE70D;" FontSize="12"/>
+                    </StackPanel>
+                </Button>
+
+                <!-- Stroke Thickness -->
+                <ComboBox ToolTipService.ToolTip="Stroke Thickness"
+                          SelectedItem="{x:Bind ViewModel.StrokeThickness, Mode=TwoWay}"
+                          MinWidth="80"
+                          SelectionChanged="StrokeThicknessComboBox_SelectionChanged">
+                    <x:Double>1.0</x:Double>
+                    <x:Double>2.0</x:Double>
+                    <x:Double>3.0</x:Double>
+                    <x:Double>5.0</x:Double>
+                    <x:Double>8.0</x:Double>
+                </ComboBox>
+
+                <!-- Fill Color -->
+                <CheckBox Content="Fill" IsChecked="{x:Bind ViewModel.HasFill, Mode=TwoWay}"/>
+                <Button ToolTipService.ToolTip="Fill Color" 
+                        IsEnabled="{x:Bind ViewModel.HasFill, Mode=OneWay}">
+                    <Button.Flyout>
+                        <Flyout>
+                            <StackPanel Spacing="12" Width="280">
+                                <TextBlock Text="Fill Color" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                <ColorPicker x:Name="FillColorPicker"
+                                            ColorChanged="FillColorPicker_ColorChanged"
+                                            IsColorSliderVisible="True"
+                                            IsColorChannelTextInputVisible="True"
+                                            IsHexInputVisible="True"
+                                            IsAlphaEnabled="False"/>
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                    <Border Width="20" Height="20" CornerRadius="4" BorderThickness="1"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            Background="{x:Bind ViewModel.FillColor, Mode=OneWay, Converter={StaticResource HexColorToBrushConverter}}"/>
+                </Button>
+            </StackPanel>
+
+            <!-- Canvas Info -->
+            <StackPanel Grid.Column="1" 
+                        Orientation="Horizontal" 
+                        Spacing="16"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <TextBlock Text="{x:Bind ViewModel.CurrentCanvas.Name, Mode=OneWay, FallbackValue='New Canvas'}" 
+                           Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}">
+                    <Run Text="{x:Bind ViewModel.CurrentCanvas.Width, Mode=OneWay, FallbackValue='1000'}"/>
+                    <Run Text="×"/>
+                    <Run Text="{x:Bind ViewModel.CurrentCanvas.Height, Mode=OneWay, FallbackValue='800'}"/>
+                </TextBlock>
+                
+                <!-- Tool Instructions -->
+                <TextBlock Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                           FontStyle="Italic"
+                           FontSize="12">
+                    <Run x:Name="ToolInstruction">
+                        <Run.Text>
+                            <Binding Path="ViewModel.CurrentTool" Mode="OneWay">
+                                <Binding.Converter>
+                                    <StaticResource ResourceKey="ToolInstructionConverter"/>
+                                </Binding.Converter>
+                            </Binding>
+                        </Run.Text>
+                    </Run>
+                </TextBlock>
+            </StackPanel>
+
+            <!-- Actions -->
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                <Button Content="Clear" 
+                        Command="{x:Bind ViewModel.ClearCanvasCommand}"
+                        Style="{StaticResource SubtleButtonStyle}"/>
+                <Button Content="Save" 
+                        Command="{x:Bind ViewModel.SaveCanvasCommand}"
+                        Style="{StaticResource AccentButtonStyle}"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Canvas Area -->
+        <ScrollViewer Grid.Row="1" 
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      Background="{ThemeResource LayerFillColorDefaultBrush}">
+            <Border Margin="32"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                    BorderThickness="1"
+                    CornerRadius="4">
+                <Canvas x:Name="DrawingCanvas"
+                        Width="{x:Bind ViewModel.CurrentCanvas.Width, Mode=OneWay, FallbackValue=1000}"
+                        Height="{x:Bind ViewModel.CurrentCanvas.Height, Mode=OneWay, FallbackValue=800}"
+                        PointerPressed="DrawingCanvas_PointerPressed"
+                        PointerMoved="DrawingCanvas_PointerMoved"
+                        PointerReleased="DrawingCanvas_PointerReleased"
+                        Background="{x:Bind ViewModel.CurrentCanvas.BackgroundColor, Mode=OneWay, Converter={StaticResource HexColorToBrushConverter}, FallbackValue=White}"/>
+            </Border>
+        </ScrollViewer>
     </Grid>
 </Page>
