@@ -14,21 +14,32 @@ namespace BTCN.Helpers
             public const string System = "System";
         }
 
-        public static class ShapeTypes
-        {
-            public const string Line = "Line";
-            public const string Rectangle = "Rectangle";
-            public const string Oval = "Oval";
-            public const string Circle = "Circle";
-            public const string Triangle = "Triangle";
-            public const string Polygon = "Polygon";
-        }
-
         public static class StrokeStyles
         {
             public const string Solid = "Solid";
             public const string Dashed = "Dashed";
             public const string Dotted = "Dotted";
+        }
+
+        public static class ShapeTypes
+        {
+            public const string Line = "Line";
+            public const string Rectangle = "Rectangle";
+            public const string Circle = "Circle";
+            public const string Oval = "Oval";
+            public const string Triangle = "Triangle";
+            public const string Polygon = "Polygon";
+        }
+
+        public static class DrawingTools
+        {
+            public const string Select = "Select";
+            public const string Line = "Line";
+            public const string Rectangle = "Rectangle";
+            public const string Circle = "Circle";
+            public const string Oval = "Oval";
+            public const string Triangle = "Triangle";
+            public const string Polygon = "Polygon";
         }
     }
 }
