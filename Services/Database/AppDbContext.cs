@@ -1,7 +1,8 @@
-using System;
-using System.IO;
 using BTCN.Models;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.IO;
+using ProfileModel = BTCN.Models.Profile;
 
 namespace BTCN.Services.Database
 {
@@ -10,7 +11,7 @@ namespace BTCN.Services.Database
     /// </summary>
     public class AppDbContext : DbContext
     {
-        public DbSet<Profile> Profiles { get; set; }
+        public DbSet<ProfileModel> Profiles { get; set; }
         public DbSet<Canvas> Canvases { get; set; }
         public DbSet<Shape> Shapes { get; set; }
         public DbSet<Template> Templates { get; set; }
@@ -43,7 +44,7 @@ namespace BTCN.Services.Database
             base.OnModelCreating(modelBuilder);
 
             // Configure Profile entity
-            modelBuilder.Entity<Profile>(entity =>
+            modelBuilder.Entity<ProfileModel>(entity =>
             {
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
@@ -104,8 +105,8 @@ namespace BTCN.Services.Database
         private void SeedData(ModelBuilder modelBuilder)
         {
             // Seed default profile
-            modelBuilder.Entity<Profile>().HasData(
-                new Profile
+            modelBuilder.Entity<ProfileModel>().HasData(
+                new ProfileModel
                 {
                     Id = 1,
                     Name = "Default Profile",
@@ -123,8 +124,8 @@ namespace BTCN.Services.Database
             );
 
             // Seed sample profile
-            modelBuilder.Entity<Profile>().HasData(
-                new Profile
+            modelBuilder.Entity<ProfileModel>().HasData(
+                new ProfileModel
                 {
                     Id = 2,
                     Name = "Dark Theme Profile",
