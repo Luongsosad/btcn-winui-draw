@@ -29,6 +29,7 @@ namespace BTCN.Services.Navigation
         }
 
         public event EventHandler<bool>? NavigationChanged;
+        public event EventHandler<Type>? PageNavigated;
 
         /// <summary>
         /// Register a page type with a key
@@ -90,6 +91,12 @@ namespace BTCN.Services.Navigation
         private void OnNavigated(object sender, Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
         {
             NavigationChanged?.Invoke(this, CanGoBack);
+            
+            // Raise PageNavigated event with the page type
+            if (e.SourcePageType != null)
+            {
+                PageNavigated?.Invoke(this, e.SourcePageType);
+            }
         }
     }
 }

@@ -24,8 +24,14 @@ namespace BTCN.ViewModels
         {
             _navigationService = navigationService;
             _navigationService.NavigationChanged += OnNavigationChanged;
+            _navigationService.PageNavigated += OnPageNavigated;
             Title = "BTCN - Drawing App";
         }
+
+        [ObservableProperty]
+        private string _selectedNavigationTag = "Home";
+
+        public event EventHandler<string>? NavigationTagChanged;
 
         public void InitializeNavigation(Frame frame)
         {
@@ -69,6 +75,26 @@ namespace BTCN.ViewModels
         private void OnNavigationChanged(object? sender, bool canGoBack)
         {
             CanGoBack = canGoBack;
+        }
+
+        private void OnPageNavigated(object? sender, Type pageType)
+        {
+            // Update selected navigation tag based on page type
+            var tag = pageType.Name switch
+            {
+                "HomePage" => "Home",
+                "DrawingPage" => "Drawing",
+                "ManagementPage" => "Management",
+                "SettingsPage" => "Settings",
+                _ => SelectedNavigationTag
+            };
+
+            if (tag != SelectedNavigationTag)
+            {
+                SelectedNavigationTag = tag;
+                NavigationTagChanged?.Invoke(this, tag);
+                UpdateBreadcrumbs(tag);
+            }
         }
 
         private void UpdateBreadcrumbs(string currentPage)

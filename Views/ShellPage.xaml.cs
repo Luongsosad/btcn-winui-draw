@@ -20,6 +20,22 @@ namespace BTCN.Views
             ViewModel = App.GetService<ShellViewModel>();
             ViewModel.InitializeNavigation(ContentFrame);
             DataContext = ViewModel;
+            
+            // Subscribe to navigation tag changes
+            ViewModel.NavigationTagChanged += ViewModel_NavigationTagChanged;
+        }
+
+        private void ViewModel_NavigationTagChanged(object? sender, string tag)
+        {
+            // Select the corresponding navigation item
+            var item = NavigationViewControl.MenuItems
+                .OfType<NavigationViewItem>()
+                .FirstOrDefault(i => i.Tag?.ToString() == tag);
+
+            if (item != null)
+            {
+                NavigationViewControl.SelectedItem = item;
+            }
         }
 
         private void NavigationView_BackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)
