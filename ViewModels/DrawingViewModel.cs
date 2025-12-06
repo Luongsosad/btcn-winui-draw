@@ -31,6 +31,12 @@ namespace BTCN.ViewModels
         };
 
         [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(ShowDrawingArea))]
+        private bool _showCanvasPicker = true;
+
+        public bool ShowDrawingArea => !ShowCanvasPicker && CurrentCanvas != null && CurrentCanvas.Id > 0;
+
+        [ObservableProperty]
         private string _currentTool = Helpers.Constants.DrawingTools.Select;
 
         [ObservableProperty]
@@ -49,10 +55,17 @@ namespace BTCN.ViewModels
         private bool _hasFill;
 
         [ObservableProperty]
+        [NotifyCanExecuteChangedFor(nameof(DeleteShapeCommand))]
         private DrawableShape? _selectedShape;
 
         [ObservableProperty]
         private ObservableCollection<DrawableShape> _shapes = new();
+
+        [ObservableProperty]
+        private string _saveMessage = string.Empty;
+
+        [ObservableProperty]
+        private bool _showSaveMessage;
 
         // Drawing state
         private Point _startPoint;
@@ -112,6 +125,73 @@ namespace BTCN.ViewModels
             {
                 IsBusy = false;
             }
+        }
+
+        /// <summary>
+        /// Load existing canvas by ID
+        /// </summary>
+        private async Task LoadCanvasAsync(int canvasId)
+        {
+            try
+            {
+                IsBusy = true;
+                
+                System.Diagnostics.Debug.WriteLine($">>> Loading canvas ID: {canvasId}");
+
+                // Load canvas from database
+                var canvas = await _drawingService.GetCanvasAsync(canvasId);
+                if (canvas != null)
+                {
+                    CurrentCanvas = canvas;
+                    ShowCanvasPicker = false; // Hide picker, show drawing area
+                    System.Diagnostics.Debug.WriteLine($">>> Canvas loaded: {canvas.Name}");
+
+                    // Load shapes for this canvas
+                    var shapes = await _drawingService.GetShapesForCanvasAsync(canvasId);
+                    System.Diagnostics.Debug.WriteLine($">>> Found {shapes.Count} shapes");
+
+                    Shapes.Clear();
+                    foreach (var shape in shapes)
+                    {
+                        Shapes.Add(shape);
+                        System.Diagnostics.Debug.WriteLine($">>> Added shape: {shape.GetType().Name}");
+                    }
+                }
+                else
+                {
+                    System.Diagnostics.Debug.WriteLine($">>> Canvas not found!");
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading canvas: {ex.Message}");
+                System.Diagnostics.Debug.WriteLine($"Stack trace: {ex.StackTrace}");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
+        /// <summary>
+        /// Load canvas - public method for external calls
+        /// </summary>
+        public async Task LoadCanvasAsync(Canvas canvas)
+        {
+            CurrentCanvas = canvas;
+            ShowCanvasPicker = false;
+            await LoadCanvasAsync(canvas.Id);
+        }
+
+        /// <summary>
+        /// Go back to canvas picker
+        /// </summary>
+        [RelayCommand]
+        private void BackToCanvasPicker()
+        {
+            ShowCanvasPicker = true;
+            Shapes.Clear();
+            SelectedShape = null;
         }
 
         /// <summary>
@@ -362,8 +442,28 @@ namespace BTCN.ViewModels
                     return;
                 }
 
-                // For drag-based shapes - save immediately
-                await _drawingService.SaveShapeAsync(CurrentCanvas.Id, _currentDrawingShape);
+                // For drag-based shapes - validate before saving
+                bool isValidShape = _currentDrawingShape switch
+                {
+                    LineShape line => Math.Abs(line.StartPoint.X - line.EndPoint.X) > 1 || Math.Abs(line.StartPoint.Y - line.EndPoint.Y) > 1,
+                    RectangleShape rect => rect.Width > 5 && rect.Height > 5,
+                    CircleShape circle => circle.Radius > 5,
+                    OvalShape oval => oval.RadiusX > 5 && oval.RadiusY > 5,
+                    _ => false
+                };
+
+                if (isValidShape)
+                {
+                    // Save only if shape has valid dimensions
+                    await _drawingService.SaveShapeAsync(CurrentCanvas.Id, _currentDrawingShape);
+                }
+                else
+                {
+                    // Remove invalid shape from collection
+                    Shapes.Remove(_currentDrawingShape);
+                    System.Diagnostics.Debug.WriteLine($"Shape too small, not saved: {_currentDrawingShape.GetType().Name}");
+                }
+                
                 _currentDrawingShape = null;
             }
             catch (Exception ex)
@@ -404,7 +504,7 @@ namespace BTCN.ViewModels
         /// <summary>
         /// Delete selected shape
         /// </summary>
-        [RelayCommand]
+        [RelayCommand(CanExecute = nameof(CanDeleteShape))]
         private async Task DeleteShapeAsync()
         {
             if (SelectedShape == null) return;
@@ -421,6 +521,26 @@ namespace BTCN.ViewModels
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Error deleting shape: {ex.Message}");
+            }
+        }
+
+        private bool CanDeleteShape() => SelectedShape != null;
+
+        /// <summary>
+        /// Update selected shape in database
+        /// </summary>
+        public async Task UpdateSelectedShapeAsync()
+        {
+            if (SelectedShape == null) return;
+
+            try
+            {
+                await _drawingService.UpdateShapeAsync(SelectedShape);
+                System.Diagnostics.Debug.WriteLine($"Shape {SelectedShape.Id} updated in database");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error updating shape: {ex.Message}");
             }
         }
 
@@ -445,12 +565,37 @@ namespace BTCN.ViewModels
             try
             {
                 IsBusy = true;
-                await _drawingService.UpdateCanvasAsync(CurrentCanvas);
-                System.Diagnostics.Debug.WriteLine("Canvas saved successfully");
+                ShowSaveMessage = false;
+
+                // Update canvas name and metadata
+                CurrentCanvas.UpdatedAt = DateTime.Now;
+                var success = await _drawingService.UpdateCanvasAsync(CurrentCanvas);
+                
+                if (success)
+                {
+                    SaveMessage = $"? Canvas '{CurrentCanvas.Name}' saved successfully at {DateTime.Now:HH:mm:ss}";
+                    System.Diagnostics.Debug.WriteLine("Canvas saved successfully");
+                }
+                else
+                {
+                    SaveMessage = "? Failed to save canvas. Please try again.";
+                    System.Diagnostics.Debug.WriteLine("Failed to save canvas");
+                }
+
+                ShowSaveMessage = true;
+
+                // Auto-hide message after 3 seconds
+                await Task.Delay(3000);
+                ShowSaveMessage = false;
             }
             catch (Exception ex)
             {
+                SaveMessage = $"? Error: {ex.Message}";
+                ShowSaveMessage = true;
                 System.Diagnostics.Debug.WriteLine($"Error saving canvas: {ex.Message}");
+                
+                await Task.Delay(3000);
+                ShowSaveMessage = false;
             }
             finally
             {
@@ -461,7 +606,23 @@ namespace BTCN.ViewModels
         public override void OnNavigatedTo(object? parameter = null)
         {
             base.OnNavigatedTo(parameter);
-            _ = InitializeCommand.ExecuteAsync(null);
+            
+            // Check if parameter is canvas ID or Canvas object
+            if (parameter is int canvasId && canvasId > 0)
+            {
+                System.Diagnostics.Debug.WriteLine($">>> Navigated with canvas ID: {canvasId}");
+                _ = LoadCanvasAsync(canvasId);
+            }
+            else if (parameter is Canvas canvas)
+            {
+                System.Diagnostics.Debug.WriteLine($">>> Navigated with canvas object: {canvas.Name}");
+                _ = LoadCanvasAsync(canvas);
+            }
+            else
+            {
+                System.Diagnostics.Debug.WriteLine($">>> Navigated without canvas, showing picker");
+                ShowCanvasPicker = true;
+            }
         }
     }
 }

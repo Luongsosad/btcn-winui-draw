@@ -1,0 +1,134 @@
+<UserControl
+    x:Class="BTCN.Views.Controls.CanvasPicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Background="{ThemeResource LayerFillColorDefaultBrush}">
+        <ScrollViewer>
+            <StackPanel Spacing="24" Padding="32" MaxWidth="1000" HorizontalAlignment="Center">
+                <!-- Header -->
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Select a Canvas" 
+                               Style="{StaticResource TitleLargeTextBlockStyle}"/>
+                    <TextBlock Text="Choose an existing canvas to edit or create a new one"
+                               Style="{StaticResource BodyTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                </StackPanel>
+
+                <!-- Create New Button -->
+                <Button HorizontalAlignment="Stretch"
+                        Click="CreateNewCanvas_Click"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Height="80">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <FontIcon Glyph="&#xE710;" FontSize="32"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Create New Canvas" 
+                                       FontWeight="SemiBold" 
+                                       FontSize="16"/>
+                            <TextBlock Text="Start with a blank canvas"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Button>
+
+                <!-- Recent Canvases -->
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Recent Canvases" 
+                               Style="{StaticResource SubtitleTextBlockStyle}"/>
+                    
+                    <ListView x:Name="CanvasListView"
+                              SelectionMode="None"
+                              ItemsSource="{x:Bind Canvases, Mode=OneWay}">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Padding="16" 
+                                      ColumnSpacing="16"
+                                      Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                      BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                      BorderThickness="1"
+                                      CornerRadius="8"
+                                      Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Canvas Preview Icon -->
+                                    <Border Grid.Column="0"
+                                            Width="60" Height="60"
+                                            Background="{ThemeResource AccentFillColorSecondaryBrush}"
+                                            CornerRadius="4">
+                                        <FontIcon Glyph="&#xE7C5;" 
+                                                  FontSize="28"
+                                                  Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"/>
+                                    </Border>
+
+                                    <!-- Canvas Info -->
+                                    <StackPanel Grid.Column="1" 
+                                                VerticalAlignment="Center"
+                                                Spacing="4">
+                                        <TextBlock Text="{Binding Name}" 
+                                                   Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                   FontSize="12">
+                                            <Run Text="{Binding Width}"/>
+                                            <Run Text="×"/>
+                                            <Run Text="{Binding Height}"/>
+                                            <Run Text="•"/>
+                                            <Run Text="{Binding UpdatedAt, Converter={StaticResource DateTimeToStringConverter}}"/>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding ShapeCount, Converter={StaticResource ShapeCountConverter}}"
+                                                   FontSize="11"
+                                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"/>
+                                    </StackPanel>
+
+                                    <!-- Actions -->
+                                    <StackPanel Grid.Column="2" 
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                VerticalAlignment="Center">
+                                        <Button Content="Open"
+                                                Click="OpenCanvas_Click"
+                                                Tag="{Binding}"
+                                                Style="{StaticResource AccentButtonStyle}"/>
+                                        <Button Click="DeleteCanvas_Click"
+                                                Tag="{Binding}"
+                                                ToolTipService.ToolTip="Delete">
+                                            <FontIcon Glyph="&#xE74D;" FontSize="16"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <!-- Empty State -->
+                    <Border Padding="48"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Visibility="{x:Bind HasCanvases, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+                        <StackPanel Spacing="16" HorizontalAlignment="Center">
+                            <FontIcon Glyph="&#xE7C5;" 
+                                      FontSize="64"
+                                      Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                            <TextBlock Text="No Canvases Yet"
+                                       Style="{StaticResource SubtitleTextBlockStyle}"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="Create your first canvas to get started"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
