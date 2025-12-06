@@ -1,9 +1,11 @@
 using BTCN.Services.Navigation;
+using BTCN.Services.Profile;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml.Controls;
 using System;
 using System.Collections.ObjectModel;
+using System.Threading.Tasks;
 
 namespace BTCN.ViewModels
 {
@@ -13,6 +15,7 @@ namespace BTCN.ViewModels
     public partial class ShellViewModel : BaseViewModel
     {
         private readonly NavigationService _navigationService;
+        private readonly IProfileService _profileService;
 
         [ObservableProperty]
         private bool _canGoBack;
@@ -20,9 +23,10 @@ namespace BTCN.ViewModels
         [ObservableProperty]
         private ObservableCollection<string> _breadcrumbs = new();
 
-        public ShellViewModel(NavigationService navigationService)
+        public ShellViewModel(NavigationService navigationService, IProfileService profileService)
         {
             _navigationService = navigationService;
+            _profileService = profileService;
             _navigationService.NavigationChanged += OnNavigationChanged;
             _navigationService.PageNavigated += OnPageNavigated;
             Title = "BTCN - Drawing App";
@@ -51,6 +55,57 @@ namespace BTCN.ViewModels
         {
             _navigationService.NavigateTo(pageKey);
             UpdateBreadcrumbs(pageKey);
+        }
+
+        /// <summary>
+        /// Check if navigation to a page requires an active profile
+        /// </summary>
+        /// <param name="pageKey">The page key to check</param>
+        /// <returns>True if the page requires an active profile, false otherwise</returns>
+        private bool RequiresActiveProfile(string pageKey)
+        {
+            return pageKey == "Drawing" || pageKey == "Management";
+        }
+
+        /// <summary>
+        /// Check if there is an active profile
+        /// </summary>
+        /// <returns>Task that returns true if there is an active profile</returns>
+        public async Task<bool> HasActiveProfileAsync()
+        {
+            try
+            {
+                var profile = await _profileService.GetActiveProfileAsync();
+                return profile != null;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public event EventHandler<string>? NavigationBlocked;
+
+        /// <summary>
+        /// Navigate to a page with profile check
+        /// </summary>
+        public async Task<bool> NavigateToAsync(string pageKey)
+        {
+            // Check if the page requires an active profile
+            if (RequiresActiveProfile(pageKey))
+            {
+                var hasProfile = await HasActiveProfileAsync();
+                if (!hasProfile)
+                {
+                    // Notify that navigation is blocked
+                    NavigationBlocked?.Invoke(this, pageKey);
+                    return false;
+                }
+            }
+
+            // Proceed with navigation
+            NavigateTo(pageKey);
+            return true;
         }
 
         public void NavigateToSettings()
