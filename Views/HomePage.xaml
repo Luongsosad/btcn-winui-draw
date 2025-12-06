@@ -71,11 +71,15 @@
                         </StackPanel>
                     </Grid>
 
-                    <Button 
-                        Content="Change Profile" 
-                        Click="ShowProfileSelector"
-                        Style="{StaticResource AccentButtonStyle}"
-                        HorizontalAlignment="Left"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button 
+                            Content="Change Profile" 
+                            Click="ShowProfileSelector"
+                            Style="{StaticResource AccentButtonStyle}"/>
+                        <Button 
+                            Content="Out" 
+                            Click="DeactivateProfile"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

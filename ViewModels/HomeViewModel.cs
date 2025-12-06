@@ -95,11 +95,39 @@ namespace BTCN.ViewModels
             navigationService.NavigateTo(typeof(Views.ManagementPage));
         }
 
+        /// <summary>
+        /// Deactivate the current profile
+        /// </summary>
+        [RelayCommand(CanExecute = nameof(HasActiveProfile))]
+        private async Task DeactivateProfileAsync()
+        {
+            try
+            {
+                IsBusy = true;
+                var success = await _profileService.ClearActiveProfileAsync();
+                if (success)
+                {
+                    ActiveProfile = null;
+                    HasActiveProfile = false;
+                    WelcomeMessage = "Please select or create a profile to start";
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error deactivating profile: {ex.Message}");
+            }
+            finally
+            {
+                IsBusy = false;
+            }
+        }
+
         partial void OnHasActiveProfileChanged(bool value)
         {
             // Update command CanExecute when HasActiveProfile changes
             StartDrawingCommand.NotifyCanExecuteChanged();
             OpenManagementCommand.NotifyCanExecuteChanged();
+            DeactivateProfileCommand.NotifyCanExecuteChanged();
         }
 
         public override void OnNavigatedTo(object? parameter = null)

@@ -38,5 +38,10 @@ namespace BTCN.Views
                 await ViewModel.LoadActiveProfileCommand.ExecuteAsync(null);
             }
         }
+
+        private async void DeactivateProfile(object sender, RoutedEventArgs e)
+        {
+            await ViewModel.DeactivateProfileCommand.ExecuteAsync(null);
+        }
     }
 }

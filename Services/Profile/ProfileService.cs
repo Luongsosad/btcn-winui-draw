@@ -261,6 +261,24 @@ namespace BTCN.Services.Profile
         }
 
         /// <summary>
+        /// Clear the active profile
+        /// </summary>
+        public async Task<bool> ClearActiveProfileAsync()
+        {
+            try
+            {
+                await DeactivateAllProfilesAsync();
+                await _context.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error clearing active profile: {ex.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
         /// Validate profile data
         /// </summary>
         public async Task<bool> ValidateProfileAsync(Models.Profile profile)

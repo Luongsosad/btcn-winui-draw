@@ -16,6 +16,7 @@ namespace BTCN.Services.Profile
         Task<Models.Profile> UpdateProfileAsync(Models.Profile profile);
         Task<bool> DeleteProfileAsync(int id);
         Task<bool> SetActiveProfileAsync(int id);
+        Task<bool> ClearActiveProfileAsync();
         Task<bool> ValidateProfileAsync(Models.Profile profile);
     }
 }
