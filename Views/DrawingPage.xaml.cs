@@ -265,13 +265,25 @@ namespace BTCN.Views
         {
             if (ViewModel.SelectedShape == null) return;
             
+            // Skip if we're updating programmatically
+            if (_isUpdatingColorPicker)
+            {
+                System.Diagnostics.Debug.WriteLine($">>> Ignoring programmatic fill checkbox change");
+                return;
+            }
+            
             if (SelectedShapeHasFill)
             {
-                ViewModel.SelectedShape.FillColor = "#FFFFFF";
-                if (SelectedShapeFillColorPicker != null)
+                // Only set to white if FillColor is currently null/empty
+                if (string.IsNullOrEmpty(ViewModel.SelectedShape.FillColor))
                 {
-                    SelectedShapeFillColorPicker.Color = Windows.UI.Color.FromArgb(255, 255, 255, 255);
+                    ViewModel.SelectedShape.FillColor = "#FFFFFF";
+                    if (SelectedShapeFillColorPicker != null)
+                    {
+                        SelectedShapeFillColorPicker.Color = Windows.UI.Color.FromArgb(255, 255, 255, 255);
+                    }
                 }
+                // Otherwise keep the existing color
             }
             else
             {

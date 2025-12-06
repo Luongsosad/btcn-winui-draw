@@ -321,9 +321,9 @@
                                        FontSize="12"/>
                         </StackPanel>
 
-                        <!-- Fill Color (if applicable) -->
+                        <!-- Fill Color (if applicable - hide for Line shapes) -->
                         <StackPanel Spacing="8"
-                                    Visibility="{x:Bind ViewModel.SelectedShape.FillColor, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}">
+                                    x:Name="FillColorSection">
                             <TextBlock Text="Fill Color" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                             <CheckBox Content="Enable Fill"
                                       IsChecked="{x:Bind SelectedShapeHasFill, Mode=TwoWay}"
