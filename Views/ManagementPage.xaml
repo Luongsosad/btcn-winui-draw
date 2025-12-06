@@ -5,25 +5,73 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:controls="using:BTCN.Views.Controls"
     mc:Ignorable="d">
 
     <Grid>
-        <StackPanel 
-            HorizontalAlignment="Center" 
-            VerticalAlignment="Center"
-            Spacing="16">
-            <FontIcon 
-                FontSize="72" 
-                Glyph="&#xE8F1;" 
-                Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
-            <TextBlock 
-                Text="Management Page" 
-                Style="{StaticResource TitleTextBlockStyle}"
-                HorizontalAlignment="Center"/>
-            <TextBlock 
-                Text="Canvas and template management will be implemented here" 
-                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                HorizontalAlignment="Center"/>
-        </StackPanel>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header with Back Button -->
+        <Grid Grid.Row="0" Padding="24,16,24,8">
+            <Button 
+                Command="{x:Bind ViewModel.GoBackCommand}"
+                Style="{StaticResource SubtleButtonStyle}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE72B;" FontSize="16"/>
+                    <TextBlock Text="Back"/>
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- BreadcrumbBar -->
+        <BreadcrumbBar Grid.Row="1" 
+                       Margin="24,0,24,16"
+                       ItemsSource="{x:Bind ViewModel.Breadcrumbs, Mode=OneWay}">
+            <BreadcrumbBar.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <TextBlock Text="{x:Bind}"/>
+                </DataTemplate>
+            </BreadcrumbBar.ItemTemplate>
+        </BreadcrumbBar>
+
+        <!-- Navigation Menu -->
+        <Grid Grid.Row="2" Padding="24,0,24,16">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button 
+                    Content="Dashboard"
+                    Command="{x:Bind ViewModel.NavigateToSectionCommand}"
+                    CommandParameter="Dashboard"/>
+                
+                <Button 
+                    Content="Canvases"
+                    Command="{x:Bind ViewModel.NavigateToSectionCommand}"
+                    CommandParameter="Canvases"/>
+                
+                <Button 
+                    Content="Templates"
+                    Command="{x:Bind ViewModel.NavigateToSectionCommand}"
+                    CommandParameter="Templates"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Content -->
+        <Grid Grid.Row="3">
+            <!-- Dashboard View -->
+            <controls:DashboardView 
+                x:Name="DashboardView"/>
+
+            <!-- Canvas List View -->
+            <controls:CanvasListView 
+                x:Name="CanvasListView"/>
+
+            <!-- Template Library View -->
+            <controls:TemplateLibraryView 
+                x:Name="TemplateLibraryView"/>
+        </Grid>
     </Grid>
 </Page>

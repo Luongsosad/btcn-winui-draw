@@ -1,0 +1,111 @@
+<UserControl
+    x:Class="BTCN.Views.Controls.TemplateLibraryView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="using:BTCN.ViewModels"
+    mc:Ignorable="d">
+
+    <Grid Padding="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Title -->
+        <TextBlock 
+            Grid.Row="0"
+            Text="Template Library"
+            Style="{StaticResource TitleTextBlockStyle}"
+            Margin="0,0,0,16"/>
+
+        <!-- Command Bar -->
+        <CommandBar Grid.Row="1" 
+                    DefaultLabelPosition="Right"
+                    Margin="0,0,0,16">
+            <AppBarButton Icon="Refresh" 
+                          Label="Refresh" 
+                          Command="{x:Bind ViewModel.RefreshCommand}"/>
+            <AppBarSeparator/>
+            <AppBarButton Icon="Delete" 
+                          Label="Delete" 
+                          Command="{x:Bind ViewModel.DeleteTemplateCommand}"
+                          CommandParameter="{x:Bind ViewModel.SelectedTemplate, Mode=OneWay}"
+                          IsEnabled="{x:Bind ViewModel.SelectedTemplate, Mode=OneWay, Converter={StaticResource NullToBoolConverter}}"/>
+        </CommandBar>
+
+        <!-- Template List -->
+        <Grid Grid.Row="2">
+            <GridView ItemsSource="{x:Bind ViewModel.Templates, Mode=OneWay}"
+                      SelectedItem="{x:Bind ViewModel.SelectedTemplate, Mode=TwoWay}"
+                      SelectionMode="Single"
+                      Visibility="{x:Bind ViewModel.HasTemplates, Mode=OneWay}">
+                <GridView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TemplateViewModel">
+                        <Border Width="200" 
+                                Height="180"
+                                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="16">
+                            <StackPanel Spacing="8">
+                                <FontIcon Glyph="&#xE8F1;" 
+                                          FontSize="48"
+                                          HorizontalAlignment="Center"
+                                          Foreground="{ThemeResource AccentFillColorDefaultBrush}"/>
+                                
+                                <TextBlock Text="{x:Bind Name}" 
+                                           Style="{StaticResource SubtitleTextBlockStyle}"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           MaxLines="2"
+                                           TextAlignment="Center"/>
+                                
+                                <TextBlock Text="{x:Bind Description}" 
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           MaxLines="2"
+                                           TextAlignment="Center"/>
+
+                                <StackPanel Orientation="Horizontal" 
+                                            HorizontalAlignment="Center"
+                                            Spacing="8">
+                                    <FontIcon Glyph="&#xE91B;" FontSize="12"/>
+                                    <TextBlock FontSize="12">
+                                        <Run Text="{x:Bind ShapeCount}"/><Run Text=" shapes"/>
+                                    </TextBlock>
+                                </StackPanel>
+
+                                <TextBlock 
+                                    FontSize="10"
+                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                    TextAlignment="Center">
+                                    <Run Text="Used "/><Run Text="{x:Bind UsageCount}"/><Run Text=" times"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </GridView.ItemTemplate>
+            </GridView>
+
+            <!-- Empty State -->
+            <StackPanel 
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Spacing="16"
+                Visibility="{x:Bind ViewModel.HasTemplates, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                <FontIcon Glyph="&#xE8F1;" FontSize="64" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                <TextBlock Text="No templates yet" 
+                           Style="{StaticResource SubtitleTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                <TextBlock Text="Save shapes as templates from the Drawing page" 
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                           TextAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>
