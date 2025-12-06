@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.IO;
 using ProfileModel = BTCN.Models.Profile;
+using TemplateModel = BTCN.Models.Template;
 
 namespace BTCN.Services.Database
 {
@@ -14,7 +15,7 @@ namespace BTCN.Services.Database
         public DbSet<ProfileModel> Profiles { get; set; }
         public DbSet<Canvas> Canvases { get; set; }
         public DbSet<Shape> Shapes { get; set; }
-        public DbSet<Template> Templates { get; set; }
+        public DbSet<TemplateModel> Templates { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
@@ -84,7 +85,7 @@ namespace BTCN.Services.Database
             });
 
             // Configure Template entity
-            modelBuilder.Entity<Template>(entity =>
+            modelBuilder.Entity<TemplateModel>(entity =>
             {
                 entity.HasKey(e => e.Id);
                 entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
