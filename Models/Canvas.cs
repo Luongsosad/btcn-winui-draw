@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace BTCN.Models
 {
@@ -18,5 +19,11 @@ namespace BTCN.Models
         public ICollection<Shape> Shapes { get; set; } = new List<Shape>();
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public DateTime UpdatedAt { get; set; } = DateTime.Now;
+
+        /// <summary>
+        /// Not mapped to database - for UI display only
+        /// </summary>
+        [NotMapped]
+        public int ShapeCount { get; set; }
     }
 }

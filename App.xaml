@@ -14,10 +14,16 @@
             
             <!-- Converters -->
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+            <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter"/>
+            <converters:CountToVisibilityConverter x:Key="CountToVisibilityConverter"/>
+            <converters:NullToBoolConverter x:Key="NullToBoolConverter"/>
+            <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
             <converters:StringNotEmptyConverter x:Key="StringNotEmptyConverter"/>
             <converters:HexColorToBrushConverter x:Key="HexColorToBrushConverter"/>
             <converters:ToolSelectedConverter x:Key="ToolSelectedConverter"/>
             <converters:ToolInstructionConverter x:Key="ToolInstructionConverter"/>
+            <converters:ShapeCountConverter x:Key="ShapeCountConverter"/>
+            <converters:DateTimeToStringConverter x:Key="DateTimeToStringConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

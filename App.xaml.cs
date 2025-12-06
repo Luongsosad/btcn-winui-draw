@@ -75,6 +75,8 @@ namespace BTCN
             services.AddSingleton<IDbService, DbService>();  // ← SINGLETON
             services.AddSingleton<IProfileService, ProfileService>();  // ← SINGLETON
             services.AddSingleton<IDrawingService, DrawingService>();  // ← SINGLETON
+            services.AddSingleton<Services.Template.ITemplateService, Services.Template.TemplateService>();  // ← SINGLETON
+            services.AddSingleton<Services.Statistics.IStatisticsService, Services.Statistics.StatisticsService>();  // ← SINGLETON
 
             // Services - Register as singletons
             services.AddSingleton<NavigationService>();
@@ -85,6 +87,10 @@ namespace BTCN
             services.AddTransient<HomeViewModel>();
             services.AddTransient<ProfileListViewModel>();
             services.AddTransient<DrawingViewModel>();
+            services.AddTransient<ManagementViewModel>();
+            services.AddTransient<DashboardViewModel>();
+            services.AddTransient<CanvasListViewModel>();
+            services.AddTransient<TemplateLibraryViewModel>();
 
             Services = services.BuildServiceProvider();
             

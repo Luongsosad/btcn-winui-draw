@@ -8,7 +8,7 @@
     mc:Ignorable="d">
 
     <ScrollViewer>
-        <StackPanel Spacing="24" Padding="32" MaxWidth="1200">
+        <StackPanel Spacing="24" Padding="32" MaxWidth="1200" HorizontalAlignment="Center">
             <!-- Welcome Section -->
             <StackPanel Spacing="8">
                 <TextBlock 
@@ -64,7 +64,7 @@
                                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                 <TextBlock>
                                     <Run Text="{x:Bind ViewModel.ActiveProfile.DefaultCanvasWidth, Mode=OneWay}"/>
-                                    <Run Text="×"/>
+                                    <Run Text="ï¿½"/>
                                     <Run Text="{x:Bind ViewModel.ActiveProfile.DefaultCanvasHeight, Mode=OneWay}"/>
                                 </TextBlock>
                             </StackPanel>
