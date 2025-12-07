@@ -22,13 +22,9 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
 
             <!-- Unsaved Changes Warning -->
-            <InfoBar Grid.Row="0" Grid.ColumnSpan="2"
+            <InfoBar Grid.Row="0" Grid.ColumnSpan="1"
                      IsOpen="{x:Bind ViewModel.HasUnsavedChanges, Mode=OneWay}"
                      Message="You have unsaved changes. Click 'Save' to save your work."
                      Severity="Warning"
@@ -36,7 +32,7 @@
                      Margin="8,8,8,0"/>
             
             <!-- Save Message InfoBar -->
-            <InfoBar Grid.Row="0" Grid.ColumnSpan="2"
+            <InfoBar Grid.Row="0" Grid.ColumnSpan="1"
                      IsOpen="{x:Bind ViewModel.ShowSaveMessage, Mode=OneWay}"
                      Message="{x:Bind ViewModel.SaveMessage, Mode=OneWay}"
                      Severity="Success"
@@ -158,6 +154,7 @@
                                         <TextBlock Text="Stroke Color" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                                         <ColorPicker x:Name="StrokeColorPicker"
                                                     ColorChanged="StrokeColorPicker_ColorChanged"
+                                                    Loaded="StrokeColorPicker_Loaded"
                                                     IsColorSliderVisible="True"
                                                     IsColorChannelTextInputVisible="True"
                                                     IsHexInputVisible="True"
@@ -203,6 +200,7 @@
                                         <TextBlock Text="Fill Color" Style="{StaticResource BodyStrongTextBlockStyle}"/>
                                         <ColorPicker x:Name="FillColorPicker"
                                                     ColorChanged="FillColorPicker_ColorChanged"
+                                                    Loaded="FillColorPicker_Loaded"
                                                     IsColorSliderVisible="True"
                                                     IsColorChannelTextInputVisible="True"
                                                     IsHexInputVisible="True"
@@ -324,13 +322,17 @@
                 </Border>
             </ScrollViewer>
 
-            <!-- Properties Panel (Right side when shape selected) -->
-            <Border Grid.Row="1" Grid.RowSpan="2" Grid.Column="1"
+            <!-- Properties Panel (Right side when shape selected) - Overlay with shadow -->
+            <Border Grid.Row="1" Grid.RowSpan="2"
                     Width="280"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                    HorizontalAlignment="Right"
+                    Background="{ThemeResource SolidBackgroundFillColorBaseAltBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                     BorderThickness="1,0,0,0"
                     Visibility="{x:Bind ViewModel.SelectedShape, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                <Border.Shadow>
+                    <ThemeShadow/>
+                </Border.Shadow>
                 <ScrollViewer>
                     <StackPanel Padding="16" Spacing="16">
                         <TextBlock Text="Shape Properties" 

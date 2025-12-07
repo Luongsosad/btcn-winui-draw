@@ -103,6 +103,38 @@ namespace BTCN.Views
                     UpdateSelectedShapeProperties();
                 });
             }
+            else if (e.PropertyName == nameof(ViewModel.StrokeColor))
+            {
+                // Update toolbar stroke color picker
+                if (StrokeColorPicker != null)
+                {
+                    try
+                    {
+                        var strokeColor = ColorFromHex(ViewModel.StrokeColor);
+                        StrokeColorPicker.Color = strokeColor;
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($">>> Error updating toolbar stroke color: {ex.Message}");
+                    }
+                }
+            }
+            else if (e.PropertyName == nameof(ViewModel.FillColor))
+            {
+                // Update toolbar fill color picker
+                if (FillColorPicker != null)
+                {
+                    try
+                    {
+                        var fillColor = ColorFromHex(ViewModel.FillColor);
+                        FillColorPicker.Color = fillColor;
+                    }
+                    catch (Exception ex)
+                    {
+                        System.Diagnostics.Debug.WriteLine($">>> Error updating toolbar fill color: {ex.Message}");
+                    }
+                }
+            }
         }
 
         private void UpdateSelectedShapeProperties()
@@ -1474,10 +1506,46 @@ namespace BTCN.Views
             // Binding already handles the value update
         }
 
+        private void StrokeColorPicker_Loaded(object sender, RoutedEventArgs e)
+        {
+            // Initialize toolbar stroke color picker with ViewModel value
+            if (sender is ColorPicker picker)
+            {
+                try
+                {
+                    var strokeColor = ColorFromHex(ViewModel.StrokeColor);
+                    picker.Color = strokeColor;
+                    System.Diagnostics.Debug.WriteLine($">>> Initialized toolbar stroke color picker with: {ViewModel.StrokeColor}");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($">>> Error initializing toolbar stroke color: {ex.Message}");
+                }
+            }
+        }
+
         private void StrokeColorPicker_ColorChanged(ColorPicker sender, ColorChangedEventArgs args)
         {
             var color = args.NewColor;
             ViewModel.StrokeColor = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+        }
+
+        private void FillColorPicker_Loaded(object sender, RoutedEventArgs e)
+        {
+            // Initialize toolbar fill color picker with ViewModel value
+            if (sender is ColorPicker picker)
+            {
+                try
+                {
+                    var fillColor = ColorFromHex(ViewModel.FillColor);
+                    picker.Color = fillColor;
+                    System.Diagnostics.Debug.WriteLine($">>> Initialized toolbar fill color picker with: {ViewModel.FillColor}");
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($">>> Error initializing toolbar fill color: {ex.Message}");
+                }
+            }
         }
 
         private void FillColorPicker_ColorChanged(ColorPicker sender, ColorChangedEventArgs args)
