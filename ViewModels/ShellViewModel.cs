@@ -54,7 +54,7 @@ namespace BTCN.ViewModels
         public void NavigateTo(string pageKey)
         {
             _navigationService.NavigateTo(pageKey);
-            UpdateBreadcrumbs(pageKey);
+            // Don't update breadcrumbs here - let OnPageNavigated handle it after successful navigation
         }
 
         /// <summary>
@@ -152,7 +152,10 @@ namespace BTCN.ViewModels
             }
         }
 
-        private void UpdateBreadcrumbs(string currentPage)
+        /// <summary>
+        /// Update breadcrumbs based on current page
+        /// </summary>
+        public void UpdateBreadcrumbs(string currentPage)
         {
             Breadcrumbs.Clear();
             Breadcrumbs.Add("Home");

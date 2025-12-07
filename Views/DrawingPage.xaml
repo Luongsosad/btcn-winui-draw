@@ -27,6 +27,14 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
+            <!-- Unsaved Changes Warning -->
+            <InfoBar Grid.Row="0" Grid.ColumnSpan="2"
+                     IsOpen="{x:Bind ViewModel.HasUnsavedChanges, Mode=OneWay}"
+                     Message="You have unsaved changes. Click 'Save' to save your work."
+                     Severity="Warning"
+                     IsClosable="False"
+                     Margin="8,8,8,0"/>
+            
             <!-- Save Message InfoBar -->
             <InfoBar Grid.Row="0" Grid.ColumnSpan="2"
                      IsOpen="{x:Bind ViewModel.ShowSaveMessage, Mode=OneWay}"
@@ -209,21 +217,62 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- Canvas Info -->
+                <!-- Canvas Editing Controls -->
                 <StackPanel Grid.Column="2" 
                             Orientation="Horizontal" 
-                            Spacing="12"
+                            Spacing="8"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center">
-                    <TextBlock Text="{x:Bind ViewModel.CurrentCanvas.Name, Mode=OneWay, FallbackValue='New Canvas'}" 
-                               Style="{StaticResource BodyStrongTextBlockStyle}"
-                               FontSize="13"/>
-                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               FontSize="12">
-                        <Run Text="{x:Bind ViewModel.CurrentCanvas.Width, Mode=OneWay, FallbackValue='1000'}"/>
-                        <Run Text="�"/>
-                        <Run Text="{x:Bind ViewModel.CurrentCanvas.Height, Mode=OneWay, FallbackValue='800'}"/>
-                    </TextBlock>
+                    <!-- Canvas Name -->
+                    <TextBox Text="{x:Bind ViewModel.CurrentCanvas.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             PlaceholderText="Canvas Name"
+                             MinWidth="180"
+                             Height="32"
+                             VerticalAlignment="Center"/>
+                    
+                    <!-- Canvas Size -->
+                    <NumberBox Value="{x:Bind ViewModel.CurrentCanvas.Width, Mode=TwoWay}"
+                               PlaceholderText="Width"
+                               Minimum="400"
+                               Maximum="5000"
+                               SpinButtonPlacementMode="Compact"
+                               MinWidth="80"
+                               Height="32"
+                               VerticalAlignment="Center"/>
+                    
+                    <TextBlock Text="×" 
+                               VerticalAlignment="Center"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
+                    
+                    <NumberBox Value="{x:Bind ViewModel.CurrentCanvas.Height, Mode=TwoWay}"
+                               PlaceholderText="Height"
+                               Minimum="300"
+                               Maximum="5000"
+                               SpinButtonPlacementMode="Compact"
+                               MinWidth="80"
+                               Height="32"
+                               VerticalAlignment="Center"/>
+                    
+                    <!-- Background Color -->
+                    <Button ToolTipService.ToolTip="Canvas Background" 
+                            Width="36" Height="32" Padding="0">
+                        <Button.Flyout>
+                            <Flyout>
+                                <StackPanel Spacing="12" Width="280">
+                                    <TextBlock Text="Canvas Background Color" Style="{StaticResource BodyStrongTextBlockStyle}"/>
+                                    <ColorPicker x:Name="CanvasBackgroundColorPicker"
+                                                ColorChanged="CanvasBackgroundColorPicker_ColorChanged"
+                                                IsColorSliderVisible="True"
+                                                IsColorChannelTextInputVisible="True"
+                                                IsHexInputVisible="True"
+                                                IsAlphaEnabled="False"/>
+                                </StackPanel>
+                            </Flyout>
+                        </Button.Flyout>
+                        <Border Width="20" Height="20" CornerRadius="3" BorderThickness="1"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                Background="{x:Bind ViewModel.CurrentCanvas.BackgroundColor, Mode=OneWay, Converter={StaticResource HexColorToBrushConverter}}"/>
+                    </Button>
                     
                     <!-- Tool Instructions -->
                     <TextBlock Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"

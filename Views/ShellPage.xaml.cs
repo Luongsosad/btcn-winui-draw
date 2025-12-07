@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using System;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace BTCN.Views
 {
@@ -26,6 +27,79 @@ namespace BTCN.Views
             
             // Subscribe to navigation blocked event
             ViewModel.NavigationBlocked += ViewModel_NavigationBlocked;
+            
+            // Subscribe to frame navigating and navigated events
+            ContentFrame.Navigating += ContentFrame_Navigating;
+            ContentFrame.Navigated += ContentFrame_Navigated;
+            ContentFrame.NavigationStopped += ContentFrame_NavigationStopped;
+        }
+
+        private Type? _lastSuccessfulPageType;
+        private string? _lastSuccessfulTag;
+
+        private void ContentFrame_Navigating(object sender, NavigatingCancelEventArgs e)
+        {
+            System.Diagnostics.Debug.WriteLine($">>> ContentFrame navigating to {e.SourcePageType?.Name}, Mode={e.NavigationMode}");
+            
+            // Check if current page is DrawingPage with unsaved changes
+            if (ContentFrame.Content is DrawingPage drawingPage)
+            {
+                var drawingViewModel = drawingPage.ViewModel;
+                
+                if (drawingViewModel.HasUnsavedWork())
+                {
+                    System.Diagnostics.Debug.WriteLine(">>> ShellPage detected unsaved changes in DrawingPage");
+                    // Let the DrawingPage's OnNavigatingFrom handle this
+                }
+            }
+        }
+
+        private void ContentFrame_Navigated(object sender, NavigationEventArgs e)
+        {
+            System.Diagnostics.Debug.WriteLine($">>> ContentFrame navigated to {e.SourcePageType?.Name}");
+            
+            // Store successful navigation
+            _lastSuccessfulPageType = e.SourcePageType;
+            
+            // Get the tag for this page
+            _lastSuccessfulTag = e.SourcePageType?.Name switch
+            {
+                "HomePage" => "Home",
+                "DrawingPage" => "Drawing",
+                "ManagementPage" => "Management",
+                "SettingsPage" => "Settings",
+                _ => _lastSuccessfulTag
+            };
+        }
+
+        private void ContentFrame_NavigationStopped(object sender, NavigationEventArgs e)
+        {
+            System.Diagnostics.Debug.WriteLine($">>> ContentFrame navigation stopped/cancelled");
+            
+            // Navigation was cancelled - restore previous selection
+            RestoreNavigationSelection();
+        }
+
+        private void RestoreNavigationSelection()
+        {
+            if (_lastSuccessfulTag != null)
+            {
+                DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+                {
+                    var item = NavigationViewControl.MenuItems
+                        .OfType<NavigationViewItem>()
+                        .FirstOrDefault(i => i.Tag?.ToString() == _lastSuccessfulTag);
+                    
+                    if (item != null && NavigationViewControl.SelectedItem != item)
+                    {
+                        System.Diagnostics.Debug.WriteLine($">>> Restoring navigation selection to {_lastSuccessfulTag}");
+                        NavigationViewControl.SelectedItem = item;
+                        
+                        // Also restore breadcrumb
+                        ViewModel.UpdateBreadcrumbs(_lastSuccessfulTag);
+                    }
+                });
+            }
         }
 
         private async void ViewModel_NavigationBlocked(object? sender, string pageKey)
@@ -72,8 +146,16 @@ namespace BTCN.Views
                 var tag = item.Tag?.ToString();
                 if (!string.IsNullOrEmpty(tag))
                 {
-                    // Use async navigation to check for profile
                     await ViewModel.NavigateToAsync(tag);
+                    
+                    // After a short delay, check if navigation was successful
+                    await System.Threading.Tasks.Task.Delay(100);
+                    
+                    if (ContentFrame.Content is DrawingPage && tag != "Drawing")
+                    {
+                        // Navigation was cancelled, restore selection
+                        RestoreNavigationSelection();
+                    }
                 }
             }
         }
@@ -84,6 +166,15 @@ namespace BTCN.Views
             {
                 var page = ViewModel.Breadcrumbs[args.Index];
                 await ViewModel.NavigateToAsync(page);
+                
+                // After a short delay, check if navigation was successful
+                await System.Threading.Tasks.Task.Delay(100);
+                
+                if (ContentFrame.Content is DrawingPage && page != "Drawing")
+                {
+                    // Navigation was cancelled, restore breadcrumb and sidebar
+                    RestoreNavigationSelection();
+                }
             }
         }
     }

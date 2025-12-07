@@ -67,8 +67,13 @@ namespace BTCN.ViewModels
         [ObservableProperty]
         private bool _showSaveMessage;
 
+        [ObservableProperty]
+        private bool _hasUnsavedChanges;
+
         // Drawing state
         private Point _startPoint;
+        private Canvas? _originalCanvas; // Store original canvas state for comparison
+        private List<DrawableShape>? _originalShapes; // Store original shapes for rollback
         private DrawableShape? _currentDrawingShape;
 
         public DrawingViewModel(IDrawingService drawingService, IProfileService profileService)
@@ -76,11 +81,91 @@ namespace BTCN.ViewModels
             _drawingService = drawingService;
             _profileService = profileService;
             Title = "Drawing";
+            
+            // Subscribe to CurrentCanvas changes to track modifications
+            PropertyChanged += (s, e) =>
+            {
+                if (e.PropertyName == nameof(CurrentCanvas) && CurrentCanvas != null)
+                {
+                    // Store original canvas state
+                    _originalCanvas = new Canvas
+                    {
+                        Id = CurrentCanvas.Id,
+                        Name = CurrentCanvas.Name,
+                        Width = CurrentCanvas.Width,
+                        Height = CurrentCanvas.Height,
+                        BackgroundColor = CurrentCanvas.BackgroundColor,
+                        ProfileId = CurrentCanvas.ProfileId
+                    };
+                    
+                    // Subscribe to canvas property changes
+                    CurrentCanvas.PropertyChanged += (cs, ce) =>
+                    {
+                        if (ce.PropertyName != nameof(Canvas.UpdatedAt))
+                        {
+                            MarkAsChanged();
+                        }
+                    };
+                }
+            };
         }
 
         // Polygon/Triangle drawing state
         private List<Point> _polygonPoints = new();
         private int _requiredPoints = 0;
+
+        /// <summary>
+        /// Mark that there are unsaved changes
+        /// </summary>
+        private void MarkAsChanged()
+        {
+            HasUnsavedChanges = true;
+            System.Diagnostics.Debug.WriteLine(">>> Marked as changed - HasUnsavedChanges = true");
+        }
+
+        /// <summary>
+        /// Reset unsaved changes tracking
+        /// </summary>
+        private void ResetChangeTracking()
+        {
+            HasUnsavedChanges = false;
+            System.Diagnostics.Debug.WriteLine(">>> Reset change tracking - HasUnsavedChanges = false");
+        }
+
+        /// <summary>
+        /// Restore original canvas and shapes state (rollback unsaved changes)
+        /// </summary>
+        public void RestoreOriginalState()
+        {
+            if (_originalCanvas != null && CurrentCanvas != null)
+            {
+                // Restore canvas properties
+                CurrentCanvas.Name = _originalCanvas.Name;
+                CurrentCanvas.Width = _originalCanvas.Width;
+                CurrentCanvas.Height = _originalCanvas.Height;
+                CurrentCanvas.BackgroundColor = _originalCanvas.BackgroundColor;
+                
+                System.Diagnostics.Debug.WriteLine(">>> Restored original canvas state");
+            }
+            
+            if (_originalShapes != null)
+            {
+                // Restore shapes collection
+                Shapes.Clear();
+                foreach (var shape in _originalShapes)
+                {
+                    Shapes.Add(shape);
+                }
+                
+                System.Diagnostics.Debug.WriteLine($">>> Restored {_originalShapes.Count} original shapes");
+            }
+            
+            // Clear selected shape
+            SelectedShape = null;
+            
+            // Reset change tracking
+            ResetChangeTracking();
+        }
 
         /// <summary>
         /// Initialize with active profile settings
@@ -156,6 +241,12 @@ namespace BTCN.ViewModels
                         Shapes.Add(shape);
                         System.Diagnostics.Debug.WriteLine($">>> Added shape: {shape.GetType().Name}");
                     }
+                    
+                    // Store original shapes for potential rollback
+                    _originalShapes = new List<DrawableShape>(Shapes);
+                    
+                    // Reset change tracking after loading
+                    ResetChangeTracking();
                 }
                 else
                 {
@@ -189,9 +280,33 @@ namespace BTCN.ViewModels
         [RelayCommand]
         private void BackToCanvasPicker()
         {
+            // This will be handled by the page's dialog
+            // Just set the flag to show we want to go back
+            RequestBackToCanvasPicker?.Invoke(this, EventArgs.Empty);
+        }
+        
+        /// <summary>
+        /// Event raised when user wants to go back to canvas picker
+        /// </summary>
+        public event EventHandler? RequestBackToCanvasPicker;
+        
+        /// <summary>
+        /// Actually go back to canvas picker (after confirmation if needed)
+        /// </summary>
+        public void ConfirmBackToCanvasPicker()
+        {
             ShowCanvasPicker = true;
             Shapes.Clear();
             SelectedShape = null;
+            ResetChangeTracking();
+        }
+
+        /// <summary>
+        /// Check if there are unsaved changes before navigating
+        /// </summary>
+        public bool HasUnsavedWork()
+        {
+            return HasUnsavedChanges;
         }
 
         /// <summary>
@@ -428,8 +543,8 @@ namespace BTCN.ViewModels
                         return; // Need more clicks
                     }
                     
-                    // Save and reset
-                    await _drawingService.SaveShapeAsync(CurrentCanvas.Id, _currentDrawingShape);
+                    // Mark as changed instead of auto-saving
+                    MarkAsChanged();
                     _currentDrawingShape = null;
                     _polygonPoints.Clear();
                     return;
@@ -442,7 +557,7 @@ namespace BTCN.ViewModels
                     return;
                 }
 
-                // For drag-based shapes - validate before saving
+                // For drag-based shapes - validate before keeping
                 bool isValidShape = _currentDrawingShape switch
                 {
                     LineShape line => Math.Abs(line.StartPoint.X - line.EndPoint.X) > 1 || Math.Abs(line.StartPoint.Y - line.EndPoint.Y) > 1,
@@ -454,8 +569,8 @@ namespace BTCN.ViewModels
 
                 if (isValidShape)
                 {
-                    // Save only if shape has valid dimensions
-                    await _drawingService.SaveShapeAsync(CurrentCanvas.Id, _currentDrawingShape);
+                    // Mark as changed instead of auto-saving
+                    MarkAsChanged();
                 }
                 else
                 {
@@ -489,8 +604,8 @@ namespace BTCN.ViewModels
                         polygon.Points.RemoveAt(polygon.Points.Count - 1);
                     }
 
-                    // Save
-                    await _drawingService.SaveShapeAsync(CurrentCanvas!.Id, _currentDrawingShape);
+                    // Mark as changed instead of auto-saving
+                    MarkAsChanged();
                     _currentDrawingShape = null;
                     _polygonPoints.Clear();
                 }
@@ -511,12 +626,12 @@ namespace BTCN.ViewModels
 
             try
             {
-                var success = await _drawingService.DeleteShapeAsync(SelectedShape.Id);
-                if (success)
-                {
-                    Shapes.Remove(SelectedShape);
-                    SelectedShape = null;
-                }
+                // Remove from UI collection
+                Shapes.Remove(SelectedShape);
+                SelectedShape = null;
+                
+                // Mark as changed - will be saved on manual save
+                MarkAsChanged();
             }
             catch (Exception ex)
             {
@@ -527,21 +642,11 @@ namespace BTCN.ViewModels
         private bool CanDeleteShape() => SelectedShape != null;
 
         /// <summary>
-        /// Update selected shape in database
+        /// Mark shape modification as unsaved change
         /// </summary>
-        public async Task UpdateSelectedShapeAsync()
+        public void MarkShapeModified()
         {
-            if (SelectedShape == null) return;
-
-            try
-            {
-                await _drawingService.UpdateShapeAsync(SelectedShape);
-                System.Diagnostics.Debug.WriteLine($"Shape {SelectedShape.Id} updated in database");
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Error updating shape: {ex.Message}");
-            }
+            MarkAsChanged();
         }
 
         /// <summary>
@@ -550,12 +655,16 @@ namespace BTCN.ViewModels
         [RelayCommand]
         private void ClearCanvas()
         {
-            Shapes.Clear();
-            SelectedShape = null;
+            if (Shapes.Count > 0)
+            {
+                Shapes.Clear();
+                SelectedShape = null;
+                MarkAsChanged();
+            }
         }
 
         /// <summary>
-        /// Save canvas
+        /// Save canvas and all shapes
         /// </summary>
         [RelayCommand]
         private async Task SaveCanvasAsync()
@@ -567,21 +676,55 @@ namespace BTCN.ViewModels
                 IsBusy = true;
                 ShowSaveMessage = false;
 
-                // Update canvas name and metadata
+                // Update canvas metadata
                 CurrentCanvas.UpdatedAt = DateTime.Now;
-                var success = await _drawingService.UpdateCanvasAsync(CurrentCanvas);
+                var canvasSuccess = await _drawingService.UpdateCanvasAsync(CurrentCanvas);
                 
-                if (success)
+                if (!canvasSuccess)
                 {
-                    SaveMessage = $"? Canvas '{CurrentCanvas.Name}' saved successfully at {DateTime.Now:HH:mm:ss}";
-                    System.Diagnostics.Debug.WriteLine("Canvas saved successfully");
-                }
-                else
-                {
-                    SaveMessage = "? Failed to save canvas. Please try again.";
-                    System.Diagnostics.Debug.WriteLine("Failed to save canvas");
+                    SaveMessage = "? Failed to save canvas properties. Please try again.";
+                    ShowSaveMessage = true;
+                    await Task.Delay(3000);
+                    ShowSaveMessage = false;
+                    return;
                 }
 
+                // First, delete all existing shapes for this canvas
+                var existingShapes = await _drawingService.GetShapesForCanvasAsync(CurrentCanvas.Id);
+                foreach (var existingShape in existingShapes)
+                {
+                    await _drawingService.DeleteShapeAsync(existingShape.Id);
+                }
+
+                // Save all current shapes
+                int savedCount = 0;
+                foreach (var shape in Shapes)
+                {
+                    var shapeSuccess = await _drawingService.SaveShapeAsync(CurrentCanvas.Id, shape);
+                    if (shapeSuccess)
+                    {
+                        savedCount++;
+                    }
+                }
+
+                SaveMessage = $"? Canvas '{CurrentCanvas.Name}' and {savedCount} shape(s) saved successfully at {DateTime.Now:HH:mm:ss}";
+                System.Diagnostics.Debug.WriteLine($"Canvas and {savedCount} shapes saved successfully");
+                
+                // Update original state after successful save
+                _originalCanvas = new Canvas
+                {
+                    Id = CurrentCanvas.Id,
+                    Name = CurrentCanvas.Name,
+                    Width = CurrentCanvas.Width,
+                    Height = CurrentCanvas.Height,
+                    BackgroundColor = CurrentCanvas.BackgroundColor,
+                    ProfileId = CurrentCanvas.ProfileId
+                };
+                _originalShapes = new List<DrawableShape>(Shapes);
+                
+                // Reset change tracking
+                ResetChangeTracking();
+                
                 ShowSaveMessage = true;
 
                 // Auto-hide message after 3 seconds

@@ -28,6 +28,7 @@ namespace BTCN.Views
         private string _resizeHandle = ""; // "TopLeft", "TopRight", "BottomLeft", "BottomRight", "Top", "Bottom", "Left", "Right"
         private DrawableShape? _resizeShapeSnapshot; // Store original shape data for resize
         private bool _isUpdatingColorPicker = false; // Flag to prevent event loop
+        private bool _isNavigatingAway = false; // Flag to prevent navigation loop
 
         public event PropertyChangedEventHandler? PropertyChanged;
 
@@ -47,8 +48,49 @@ namespace BTCN.Views
             // Subscribe to SelectedShape changes to update properties panel
             ViewModel.PropertyChanged += ViewModel_PropertyChanged;
             
+            // Subscribe to BackToCanvasPicker requests
+            ViewModel.RequestBackToCanvasPicker += async (s, e) => await HandleBackToCanvasPicker();
+            
             // Add page-level keyboard handler
             this.KeyDown += DrawingPage_KeyDown;
+        }
+
+        private async System.Threading.Tasks.Task HandleBackToCanvasPicker()
+        {
+            if (ViewModel.HasUnsavedWork())
+            {
+                var dialog = new ContentDialog
+                {
+                    Title = "Unsaved Changes",
+                    Content = "You have unsaved changes. Do you want to save before going back?",
+                    PrimaryButtonText = "Save",
+                    SecondaryButtonText = "Don't Save",
+                    CloseButtonText = "Cancel",
+                    DefaultButton = ContentDialogButton.Primary,
+                    XamlRoot = this.XamlRoot
+                };
+
+                var result = await dialog.ShowAsync();
+
+                if (result == ContentDialogResult.Primary)
+                {
+                    // Save and go back
+                    await ViewModel.SaveCanvasCommand.ExecuteAsync(null);
+                    ViewModel.ConfirmBackToCanvasPicker();
+                }
+                else if (result == ContentDialogResult.Secondary)
+                {
+                    // Don't save, restore and go back
+                    ViewModel.RestoreOriginalState();
+                    ViewModel.ConfirmBackToCanvasPicker();
+                }
+                // If Cancel, do nothing
+            }
+            else
+            {
+                // No unsaved changes, go back directly
+                ViewModel.ConfirmBackToCanvasPicker();
+            }
         }
 
         private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -108,6 +150,73 @@ namespace BTCN.Views
         {
             base.OnNavigatedTo(e);
             ViewModel.OnNavigatedTo(e.Parameter);
+        }
+
+        protected override async void OnNavigatingFrom(NavigatingCancelEventArgs e)
+        {
+            // If already navigating, allow it to proceed
+            if (_isNavigatingAway)
+            {
+                base.OnNavigatingFrom(e);
+                return;
+            }
+
+            // Check for unsaved changes
+            if (ViewModel.HasUnsavedWork())
+            {
+                // Cancel navigation temporarily
+                e.Cancel = true;
+
+                // Show warning dialog
+                var dialog = new ContentDialog
+                {
+                    Title = "Unsaved Changes",
+                    Content = "You have unsaved changes. Do you want to save before leaving?",
+                    PrimaryButtonText = "Save",
+                    SecondaryButtonText = "Don't Save",
+                    CloseButtonText = "Cancel",
+                    DefaultButton = ContentDialogButton.Primary,
+                    XamlRoot = this.XamlRoot
+                };
+
+                var result = await dialog.ShowAsync();
+
+                if (result == ContentDialogResult.Primary)
+                {
+                    // Save and navigate
+                    await ViewModel.SaveCanvasCommand.ExecuteAsync(null);
+                    _isNavigatingAway = true;
+                    Frame.Navigate(e.SourcePageType, e.Parameter);
+                }
+                else if (result == ContentDialogResult.Secondary)
+                {
+                    // Don't save, restore original state and navigate
+                    ViewModel.RestoreOriginalState();
+                    _isNavigatingAway = true;
+                    Frame.Navigate(e.SourcePageType, e.Parameter);
+                }
+                else
+                {
+                    // Cancel - notify that navigation was cancelled
+                    System.Diagnostics.Debug.WriteLine(">>> User cancelled navigation from DrawingPage");
+                    // Navigation is already cancelled by e.Cancel = true
+                }
+            }
+            else
+            {
+                base.OnNavigatingFrom(e);
+            }
+        }
+
+        private void CanvasBackgroundColorPicker_ColorChanged(ColorPicker sender, ColorChangedEventArgs args)
+        {
+            if (ViewModel.CurrentCanvas == null) return;
+            
+            var color = args.NewColor;
+            var colorHex = $"#{color.R:X2}{color.G:X2}{color.B:X2}";
+            
+            ViewModel.CurrentCanvas.BackgroundColor = colorHex;
+            System.Diagnostics.Debug.WriteLine($">>> Canvas background changed to: {colorHex}");
         }
 
         private async void DrawingPage_KeyDown(object sender, KeyRoutedEventArgs e)
@@ -226,7 +335,7 @@ namespace BTCN.Views
             ViewModel.StrokeColor = colorHex;
             
             RenderShapes();
-            await ViewModel.UpdateSelectedShapeAsync();
+            ViewModel.MarkShapeModified();
         }
 
         private async void SelectedShape_FillColorChanged(ColorPicker sender, ColorChangedEventArgs args)
@@ -247,7 +356,7 @@ namespace BTCN.Views
             ViewModel.FillColor = colorHex;
             
             RenderShapes();
-            await ViewModel.UpdateSelectedShapeAsync();
+            ViewModel.MarkShapeModified();
         }
 
         private async void SelectedShape_PropertyChanged(object sender, Microsoft.UI.Xaml.Controls.Primitives.RangeBaseValueChangedEventArgs e)
@@ -258,7 +367,7 @@ namespace BTCN.Views
             ViewModel.StrokeThickness = ViewModel.SelectedShape.StrokeThickness;
             
             RenderShapes();
-            await ViewModel.UpdateSelectedShapeAsync();
+            ViewModel.MarkShapeModified();
         }
 
         private async void SelectedShape_FillChanged(object sender, RoutedEventArgs e)
@@ -291,7 +400,7 @@ namespace BTCN.Views
             }
             
             RenderShapes();
-            await ViewModel.UpdateSelectedShapeAsync();
+            ViewModel.MarkShapeModified();
         }
 
         // ===== DRAWING CANVAS EVENTS =====
@@ -434,7 +543,7 @@ namespace BTCN.Views
                     
                     if (ViewModel.SelectedShape != null)
                     {
-                        await ViewModel.UpdateSelectedShapeAsync();
+                        ViewModel.MarkShapeModified();
                     }
                     return;
                 }
@@ -447,7 +556,7 @@ namespace BTCN.Views
                     
                     if (ViewModel.SelectedShape != null)
                     {
-                        await ViewModel.UpdateSelectedShapeAsync();
+                        ViewModel.MarkShapeModified();
                     }
                     return;
                 }
