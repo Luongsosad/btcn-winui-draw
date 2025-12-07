@@ -146,15 +146,23 @@ namespace BTCN.Views
                 var tag = item.Tag?.ToString();
                 if (!string.IsNullOrEmpty(tag))
                 {
-                    await ViewModel.NavigateToAsync(tag);
+                    var navigationSucceeded = await ViewModel.NavigateToAsync(tag);
                     
-                    // After a short delay, check if navigation was successful
-                    await System.Threading.Tasks.Task.Delay(100);
-                    
-                    if (ContentFrame.Content is DrawingPage && tag != "Drawing")
+                    if (!navigationSucceeded)
                     {
-                        // Navigation was cancelled, restore selection
+                        // Navigation was blocked, restore previous selection
                         RestoreNavigationSelection();
+                    }
+                    else
+                    {
+                        // After a short delay, check if navigation was successful (for unsaved changes case)
+                        await System.Threading.Tasks.Task.Delay(100);
+                        
+                        if (ContentFrame.Content is DrawingPage && tag != "Drawing")
+                        {
+                            // Navigation was cancelled, restore selection
+                            RestoreNavigationSelection();
+                        }
                     }
                 }
             }
@@ -165,15 +173,23 @@ namespace BTCN.Views
             if (args.Index < ViewModel.Breadcrumbs.Count - 1)
             {
                 var page = ViewModel.Breadcrumbs[args.Index];
-                await ViewModel.NavigateToAsync(page);
+                var navigationSucceeded = await ViewModel.NavigateToAsync(page);
                 
-                // After a short delay, check if navigation was successful
-                await System.Threading.Tasks.Task.Delay(100);
-                
-                if (ContentFrame.Content is DrawingPage && page != "Drawing")
+                if (!navigationSucceeded)
                 {
-                    // Navigation was cancelled, restore breadcrumb and sidebar
+                    // Navigation was blocked, restore breadcrumb and sidebar
                     RestoreNavigationSelection();
+                }
+                else
+                {
+                    // After a short delay, check if navigation was successful (for unsaved changes case)
+                    await System.Threading.Tasks.Task.Delay(100);
+                    
+                    if (ContentFrame.Content is DrawingPage && page != "Drawing")
+                    {
+                        // Navigation was cancelled, restore breadcrumb and sidebar
+                        RestoreNavigationSelection();
+                    }
                 }
             }
         }
