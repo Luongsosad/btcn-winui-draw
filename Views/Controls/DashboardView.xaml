@@ -6,6 +6,7 @@ xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
 xmlns:stats="using:BTCN.Services.Statistics"
 xmlns:converters="using:BTCN.Converters"
+xmlns:controls="using:BTCN.Views.Controls"
 mc:Ignorable="d">
 
 <UserControl.Resources>
@@ -95,7 +96,74 @@ mc:Ignorable="d">
             </Grid>
 
             <!-- Charts Section -->
-            <Grid Grid.Row="2">
+            <Grid Grid.Row="2" Margin="0,0,0,24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Visual Charts Row -->
+                <Grid Grid.Row="0" Margin="0,0,0,24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Pie Chart - Shape Type Distribution -->
+                    <Border Grid.Column="0"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="20"
+                            Margin="0,0,12,0">
+                        <StackPanel>
+                            <TextBlock Text="Shape Type Distribution" 
+                                       Style="{StaticResource SubtitleTextBlockStyle}"
+                                       Margin="0,0,0,16"/>
+
+                            <controls:SimplePieChart x:Name="ShapePieChart"
+                                                      Height="300"
+                                                      Visibility="{x:Bind ViewModel.ShapeTypeStatistics.Count, Converter={StaticResource CountToVisibilityConverter}, Mode=OneWay}"/>
+
+                            <TextBlock Text="No shapes data available" 
+                                       Visibility="{x:Bind ViewModel.ShapeTypeStatistics.Count, Converter={StaticResource CountToVisibilityConverter}, Mode=OneWay, ConverterParameter=Inverse}"
+                                       Style="{StaticResource BodyTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Margin="0,40,0,0"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Bar Chart - Template Usage -->
+                    <Border Grid.Column="1"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="20"
+                            Margin="12,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Template Usage" 
+                                       Style="{StaticResource SubtitleTextBlockStyle}"
+                                       Margin="0,0,0,16"/>
+
+                            <controls:SimpleBarChart x:Name="TemplateBarChart"
+                                                      Height="300"
+                                                      Visibility="{x:Bind ViewModel.PopularTemplates.Count, Converter={StaticResource CountToVisibilityConverter}, Mode=OneWay}"/>
+
+                            <TextBlock Text="No templates data available" 
+                                       Visibility="{x:Bind ViewModel.PopularTemplates.Count, Converter={StaticResource CountToVisibilityConverter}, Mode=OneWay, ConverterParameter=Inverse}"
+                                       Style="{StaticResource BodyTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       Margin="0,40,0,0"
+                                       HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Detailed Statistics Row -->
+                <Grid Grid.Row="1">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
@@ -110,7 +178,7 @@ mc:Ignorable="d">
                         Padding="20"
                         Margin="0,0,12,0">
                     <StackPanel>
-                        <TextBlock Text="Shape Type Distribution" 
+                        <TextBlock Text="Shape Type Details" 
                                    Style="{StaticResource SubtitleTextBlockStyle}"
                                    Margin="0,0,0,16"/>
 
@@ -205,6 +273,7 @@ mc:Ignorable="d">
                                    HorizontalAlignment="Center"/>
                     </StackPanel>
                 </Border>
+            </Grid>
             </Grid>
 
             <!-- Refresh Button -->
